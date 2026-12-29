@@ -4,6 +4,8 @@
 
 Review a drive, see where charging slows down and compare daily distance with energy use. YUJI is independent of Xiaomi and other automakers. It cannot control the vehicle. Use only vehicles you own or are authorized to access. Never interact while driving. Rely on the vehicle instruments for safety information.
 
+**[Join the first YUJI owner trial](https://github.com/YUJI-EV/YUJI/blob/main/docs/trial.md#yuji-owner-trial)** · Already self-hosting? You’re welcome too. For cloud hosting, register your interest or try the local demo for now.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/journey-dark.webp">
   <img src="assets/journey-light.webp" width="100%" alt="YUJI vehicle dashboard with sample battery, range and tire pressure">

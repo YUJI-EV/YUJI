@@ -11,6 +11,8 @@
 
 **[免费自托管](#免费自托管)**　·　[下载客户端](#下载客户端)　·　[官网](http://120.77.24.160:18000/)　·　[NAS 指南](docs/nas.md)　·　[English](README.en.md)
 
+**[小米汽车车主 · 报名首批体验](https://github.com/YUJI-EV/YUJI/blob/main/docs/trial.md)**　已自托管的车主也欢迎。云体验暂只登记意向，可先试用本地演示。
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/journey-dark.webp">
   <img src="assets/journey-light.webp" alt="驭迹车况演示，出发前查看剩余电量、续航和胎压" width="100%">

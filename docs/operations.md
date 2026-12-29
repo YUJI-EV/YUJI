@@ -8,11 +8,11 @@
 
 - 在可信的 `v1.0.3` 检出中运行 [安装器](../scripts/install-release.sh)。只从官方 GitHub Release 经 HTTPS 获取 `yuji-server-amd64.tar.gz` 或 `yuji-server-arm64.tar.gz`。固定校验值来自该检出。压缩包仅含应用，数据库需联网拉取。此渠道与私有签名离线包、旧 HTTP 站相互独立。不要用远程脚本管道安装。
 - 仅限本机空白环境。保留原实例、备份和同名镜像，勿并发操作 Docker。失败后可能留下镜像、配置或容器，请先检查现场。禁止用 GHCR 安装、升级流程接管。保留 `deploy/.env` 中的 `COMPOSE_FILE`，它选择[本地镜像配置](../deploy/release.yml)。
-- 单独加密保存原 `deploy/.env`。在仓库根目录按下方命令停机备份，完整保留快照目录（含 `revision`、`release` 和双卷归档）。灾备时在同架构空白主机上检出相同的 `v1.0.3` 提交，先放回原 `deploy/.env`（权限 600），直接执行还原命令。它会重新联网核验镜像，成功后再启动。
+- 单独加密保存原 `deploy/.env`。在仓库根目录按下方命令停机备份，完整保留快照目录（含提交、渠道、架构和双卷归档）。灾备时在同架构空白主机上检出相同的 `v1.0.3` 提交，先放回原 `deploy/.env`（权限 600），直接执行还原命令。它会重新联网核验镜像，成功后再启动。
 
 Use a trusted checkout of the same tag. The installer fetches the matching application archive over HTTPS from GitHub Releases. Keep this channel separate from signed offline bundles, legacy HTTP downloads and GHCR. Avoid piping downloads into a shell. Use an empty host with exclusive Docker access. Leave existing instances and tags untouched. Inspect any partial state after a failure.
 
-Keep the original `deploy/.env`, including `COMPOSE_FILE`, encrypted separately. From the checkout root, back up to a new private directory. Keep the entire directory with both volumes, revision and release marker. Backup stops both services. The backup command below restarts the service on success. For disaster recovery, use a clean host of the same architecture and the same tagged commit. Put back the original `deploy/.env` (mode 600) and run restore directly. It needs network access to verify and load the images again. Start only after a successful restore.
+Keep the original `deploy/.env`, including `COMPOSE_FILE`, encrypted separately. From the checkout root, back up to a new private directory. Keep the entire directory with both volumes, revision, channel and architecture. Backup stops both services. The backup command below restarts the service on success. For disaster recovery, use a clean host of the same architecture and the same tagged commit. Put back the original `deploy/.env` (mode 600) and run restore directly. It needs network access to verify and load the images again. Start only after a successful restore.
 
 **停机备份并复启 / Cold backup and restart**
 
@@ -46,7 +46,7 @@ sh scripts/snapshot.sh restore "$HOME/yuji-release-backup" && sh scripts/install
 sh scripts/snapshot.sh backup "$HOME/yuji-before-update"
 ```
 
-[快照脚本](../scripts/snapshot.sh)会停服，记录当前提交 `revision`，检查 PostgreSQL 已停止，把数据库和 `/data` 两个卷打入 `volumes.tar.gz`。每次指定一个不存在的新目录。成功后仍停服，失败时请先检查状态，`partial` 不是可用备份。仅做备份时运行 `sh scripts/install.sh up` 恢复服务。
+[快照脚本](../scripts/snapshot.sh)会停服，记录当前提交 `revision`、渠道 `channel` 和架构 `architecture`，检查 PostgreSQL 已停止，把数据库和 `/data` 两个卷打入 `volumes.tar.gz`。每次指定一个不存在的新目录。成功后仍停服，失败时请先检查状态，`partial` 不是可用备份。仅做备份时运行 `sh scripts/install.sh up` 恢复服务。
 
 ## 升级
 
@@ -80,7 +80,7 @@ sh scripts/snapshot.sh restore "$HOME/yuji-before-update"
 sh scripts/install.sh up
 ```
 
-脚本会核对提交、压缩包与空卷，拒绝向已有项目覆盖写入。若恢复中断，保留失败现场，换空白环境排查重试。验证服务健康和历史记录后再切换入口。
+脚本会核对提交、渠道、架构、压缩包与空卷，拒绝向已有项目覆盖写入。若恢复中断，保留失败现场，换空白环境排查重试。验证服务健康和历史记录后再切换入口。
 
 ## 政策联系邮箱
 

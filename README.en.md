@@ -17,12 +17,26 @@ Personal, non-commercial self-hosting is **free**. Supply your own hardware and 
 
 For a fresh Linux amd64 or arm64 host with Git, OpenSSL, Docker and Compose v2.20+ with `--wait`, check that the project name `yuji-home` is unused. Review the [installer](scripts/install.sh) and [Compose file](deploy/docker-compose.yml).
 
+### GitHub Releases · v1.0.3
+
+Choose **one** installation method. Once [v1.0.3](https://github.com/YUJI-EV/YUJI/releases/tag/v1.0.3) is published, verify that you trust the official repository and tag. Use a new private directory, local Docker, curl and sha256sum. No login or token is required.
+
+```sh
+git clone --branch v1.0.3 --single-branch https://github.com/YUJI-EV/YUJI.git YUJI-1.0.3 && cd YUJI-1.0.3 && sh scripts/install-release.sh
+```
+
+The [Release installer](scripts/install-release.sh) verifies the SHA-256, platform and image ID. **The distribution tag is `yuji-server:1.0.3`. The service reports 1.0.0.** The download contains only the application. Docker pulls digest-pinned PostgreSQL 16 separately from Docker Hub. See [Release limits, backup and recovery](docs/operations.md#github-releases-v103).
+
+### GHCR stable · v1.0.1
+
 ```sh
 git clone https://github.com/YUJI-EV/YUJI.git
 cd YUJI
 sh scripts/install.sh --registry ghcr \
   --image ghcr.io/edisonluc/yuji-server:v1.0.1@sha256:217177cbab7f38f786e2c89dbbac8a53ea12d656c154e9265d993c84fa866c4f
 ```
+
+### First visit
 
 Open [the local dashboard](http://127.0.0.1:7078/) on the host, set a strong password and follow the owner authorization flow. For phones, configure a private network or trusted HTTPS first. Use a one-time pairing code from Settings on supported versions. Android pairing may require the publisher's verified signing fingerprint. Never disable verification.
 

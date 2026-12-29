@@ -4,6 +4,8 @@
 
 ### 安装卡在哪一步？
 
+GitHub Release 新装失败请保留现场，检查 GitHub Releases 和 Docker Hub 的 HTTPS 访问，按[对应渠道](docs/operations.md#github-releases-v103)维护。以下重跑安装脚本的步骤仅适用于 GHCR。
+
 在 `deploy` 中运行 `docker compose config -q` 检查配置，`docker compose config --images` 核对两项镜像，再用 `docker compose ps -a` 区分下载、启动和健康状态。直接执行不带参数的 `config` 可能显示密钥。
 
 - 拉取失败时确认 CPU 架构、系统时间、DNS 和主机到 GHCR、Docker Hub 的 HTTPS 连接。遇到匿名限流请稍后重试。镜像不可用时先用客户端本地演示，或保留已验证的现有部署。

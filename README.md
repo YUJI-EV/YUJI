@@ -34,6 +34,18 @@
 
 适合全新安装。准备 Linux amd64 或 arm64 主机、Git、OpenSSL、Docker Engine 和支持 `up --wait` 的 Docker Compose v2.20+。使用本机 Docker，确认没有名为 `yuji-home` 的旧项目。已有实例请先看[版本与迁移](docs/operations.md)。
 
+### GitHub Releases 新装 · v1.0.3
+
+另需 curl 和 sha256sum。仅在 [v1.0.3](https://github.com/YUJI-EV/YUJI/releases/tag/v1.0.3) 发布后使用。确认官方仓库和标签可信，选用全新私有目录。无需登录或令牌。
+
+```sh
+git clone --branch v1.0.3 --single-branch https://github.com/YUJI-EV/YUJI.git YUJI-1.0.3 && cd YUJI-1.0.3 && sh scripts/install-release.sh
+```
+
+[安装器](scripts/install-release.sh)按本机架构下载应用，核对 SHA-256、架构和镜像 ID。**分发标签为 `yuji-server:1.0.3`，服务内显示 1.0.0**。另从 Docker Hub 拉取固定摘要的 PostgreSQL 16。仅限新装，和下方 GHCR 方式二选一。请立即单独加密保存 `deploy/.env`，参阅 [Release 备份与恢复](docs/operations.md#github-releases-v103)。
+
+### GHCR 稳定版 · v1.0.1
+
 ```sh
 git clone https://github.com/YUJI-EV/YUJI.git
 cd YUJI
@@ -42,6 +54,8 @@ sh scripts/install.sh --registry ghcr \
 ```
 
 [安装脚本](scripts/install.sh)在本机生成两项随机凭据，保存在 `deploy/.env`。它会按 [Compose 文件](deploy/docker-compose.yml)启动 **YUJI v1.0.1 + PostgreSQL 16**，等待健康检查通过。两个镜像均按摘要固定，支持匿名拉取。请单独加密备份 `.env`，旧数据无法靠重新生成主密钥解密。
+
+### 首次访问
 
 1. 在宿主机打开 [本机车主网页](http://127.0.0.1:7078/)。默认仅本机可见，远程主机、NAS 和手机请先配置[可信网络](docs/nas.md)。
 2. 先设置独立的强密码。仅在自己控制的可信服务内按页面提示授权，选择本人拥有或获准访问的车辆。

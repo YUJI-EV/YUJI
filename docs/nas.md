@@ -4,6 +4,8 @@
 
 适用于能运行 Linux amd64 或 arm64 容器的群晖、飞牛、威联通等主机。先确认 Docker 与 Compose 可用，宿主端口空闲，项目名 `yuji-home` 没有被占用。首次初始化前限制访问，只允许你自己的管理设备连接。不要使用访客网络、公开共享卷或路由器端口转发。
 
+以下步骤仅用于 GHCR 新装。GitHub Release 实例请按[对应说明](operations.md#github-releases-v103)维护。
+
 ## 用终端分步安装
 
 在 NAS 的私有目录中执行。使用本地 Docker 引擎，清除同名环境变量和 Compose 覆盖。

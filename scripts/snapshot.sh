@@ -2,13 +2,20 @@
 # Offline snapshot of both volumes. Use a separate encrypted copy of .env.
 set -eu
 umask 077
-fail() { echo "$1" >&2; exit 1; }
+. "$(dirname "$0")/common.sh"
 [ "$#" = 2 ] || fail 'Usage: sh scripts/snapshot.sh backup|restore /absolute/new-directory'
 dir=$2
 case "$dir" in /*) ;; *) fail '请使用绝对路径。' ;; esac
 cd "$(dirname "$0")/../deploy"
-[ -f .env ] || fail '请先准备配套的 deploy/.env。'
-[ -z "${COMPOSE_PROJECT_NAME-}${COMPOSE_FILE-}" ] || fail '请清除外部 Compose 覆盖。'
+[ -f .env ] && [ ! -L .env ] || fail '请先准备配套的 deploy/.env。'
+check_environment
+channel=ghcr
+if grep -q 'COMPOSE_FILE' .env; then
+  require_release_env
+  channel=release
+else
+  reject_release_project
+fi
 docker compose config -q
 
 # Use Docker mounts, so no host access to Docker internals is needed.
@@ -20,7 +27,7 @@ with_volumes() {
   for id in "$pg" "$app"; do
     [ "$(docker inspect -f '{{.State.Running}}' "$id")" = false ] || fail '请先停服。'
   done
-  docker run --rm -i --network none --volumes-from "$pg:$1" --volumes-from "$app:$1" \
+  docker run --rm --pull never -i --network none --volumes-from "$pg:$1" --volumes-from "$app:$1" \
     --entrypoint sh "$image" -ec "$2"
 }
 
@@ -29,6 +36,9 @@ case "$1" in
     revision=$(git rev-parse HEAD)
     mkdir -m 700 "$dir"
     printf '%s\n' "$revision" > "$dir/revision"
+    if [ "$channel" = release ]; then
+      echo v1.0.3 > "$dir/release"
+    fi
     docker compose stop
     with_volumes ro '
       cd /
@@ -43,10 +53,14 @@ case "$1" in
   restore)
     [ "$(cat "$dir/revision")" = "$(git rev-parse HEAD)" ] || fail '请检出备份对应的提交。'
     gzip -t "$dir/volumes.tar.gz"
-    existing=$(docker ps -aq --filter label=com.docker.compose.project=yuji-home)
-    volumes=$(docker volume ls -q --filter label=com.docker.compose.project=yuji-home)
-    [ -z "$existing$volumes" ] || fail '仅允许恢复到空白环境。'
-    docker compose create
+    require_empty_project
+    if [ "$channel" = release ]; then
+      [ "$(cat "$dir/release")" = v1.0.3 ] || fail '快照与 Release 渠道不符。'
+      sh ../scripts/install-release.sh prepare-restore
+    else
+      [ ! -e "$dir/release" ] || fail '请放回 Release 配套的 .env。'
+      docker compose create
+    fi
     with_volumes rw '
       cd /
       test -z "$(ls -A var/lib/postgresql/data)"

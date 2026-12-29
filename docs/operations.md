@@ -2,11 +2,37 @@
 
 [返回首页](../README.md) · [配置网络](nas.md) · [排障](../SUPPORT.md)
 
-## 固定版本与来源
+## GitHub Releases v1.0.3
+
+[中文安装](../README.md#免费自托管) · [English setup](../README.en.md#run-your-own-dashboard)
+
+- 在可信的 `v1.0.3` 检出中运行 [安装器](../scripts/install-release.sh)。只从官方 GitHub Release 经 HTTPS 获取 `yuji-server-amd64.tar.gz` 或 `yuji-server-arm64.tar.gz`。固定校验值来自该检出。压缩包仅含应用，数据库需联网拉取。此渠道与私有签名离线包、旧 HTTP 站相互独立。不要用远程脚本管道安装。
+- 仅限本机空白环境。保留原实例、备份和同名镜像，勿并发操作 Docker。失败后可能留下镜像、配置或容器，请先检查现场。禁止用 GHCR 安装、升级流程接管。保留 `deploy/.env` 中的 `COMPOSE_FILE`，它选择[本地镜像配置](../deploy/release.yml)。
+- 单独加密保存原 `deploy/.env`。在仓库根目录按下方命令停机备份，完整保留快照目录（含 `revision`、`release` 和双卷归档）。灾备时在同架构空白主机上检出相同的 `v1.0.3` 提交，先放回原 `deploy/.env`（权限 600），直接执行还原命令。它会重新联网核验镜像，成功后再启动。
+
+Use a trusted checkout of the same tag. The installer fetches the matching application archive over HTTPS from GitHub Releases. Keep this channel separate from signed offline bundles, legacy HTTP downloads and GHCR. Avoid piping downloads into a shell. Use an empty host with exclusive Docker access. Leave existing instances and tags untouched. Inspect any partial state after a failure.
+
+Keep the original `deploy/.env`, including `COMPOSE_FILE`, encrypted separately. From the checkout root, back up to a new private directory. Keep the entire directory with both volumes, revision and release marker. Backup stops both services. The backup command below restarts the service on success. For disaster recovery, use a clean host of the same architecture and the same tagged commit. Put back the original `deploy/.env` (mode 600) and run restore directly. It needs network access to verify and load the images again. Start only after a successful restore.
+
+**停机备份并复启 / Cold backup and restart**
+
+```sh
+sh scripts/snapshot.sh backup "$HOME/yuji-release-backup" && sh scripts/install-release.sh start
+```
+
+**仅限空白主机还原 / Restore on a separate empty host only**
+
+```sh
+sh scripts/snapshot.sh restore "$HOME/yuji-release-backup" && sh scripts/install-release.sh start
+```
+
+## GHCR 稳定版
+
+以下安装、升级与回滚步骤仅适用于 GHCR。
 
 以本仓 [Compose](../deploy/docker-compose.yml) 中的完整多架构摘要为准。应用沿用发布方 GHCR 的 `ghcr.io/edisonluc/yuji-server:v1.0.1`，数据库为 Docker Hub 官方 `postgres:16-alpine`。安装无需 GitHub 账号或私有仓权限。拉取失败先保留当前版本，别把浮动标签或未知镜像当替代品。
 
-本仓安装脚本只接受 `--registry ghcr`。`--image` 必须和当前 Compose 中的服务镜像完全一致，省略时仍使用同一固定值。脚本不会根据地区自动选择 ACR、HTTP 站或其他镜像源。请勿沿用旧脚本的镜像环境变量。
+`scripts/install.sh` 只接受 `--registry ghcr`。`--image` 必须和当前 Compose 中的服务镜像完全一致，省略时仍使用同一固定值。脚本不会根据地区自动选择 ACR、HTTP 站或其他镜像源。请勿沿用旧脚本的镜像环境变量。
 
 **请勿使用旧 HTTP 镜像包。** 核验时，旧站 amd64 服务包的 SHA-256 与站点提供的校验清单不一致。核对时其中的服务为 `yuji-server:local`，数据库为 PostgreSQL 18。不要将其当作这里的固定版本，不要让 PostgreSQL 16 直接打开 18 的卷，也不要混跑两套升级脚本。已有其他部署先保留原卷、配置和主密钥，按原部署渠道维护，跨主版本须另行验证迁移方案。
 

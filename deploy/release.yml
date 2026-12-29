@@ -1,0 +1,16 @@
+# Selected by the Release installer's deploy/.env, including during recovery.
+services:
+  yuji:
+    image: yuji-server:1.0.3
+    pull_policy: never
+    labels:
+      io.yuji.release: "1.0.3"
+
+# Keep the channel visible after "compose down" leaves only the data volumes.
+volumes:
+  database:
+    labels:
+      io.yuji.release: "1.0.3"
+  application:
+    labels:
+      io.yuji.release: "1.0.3"

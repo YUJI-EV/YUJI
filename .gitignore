@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+*.dump
+*.sql
+*.tar*
+*.bak
+backups/
+*.log
+.DS_Store

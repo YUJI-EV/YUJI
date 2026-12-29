@@ -1,0 +1,48 @@
+name: yuji-home
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: yuji
+      POSTGRES_USER: yuji
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/install.sh init first}
+      TZ: Asia/Shanghai
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "yuji", "-d", "yuji"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+
+  yuji:
+    image: ghcr.io/edisonluc/yuji-server:v1.0.1@sha256:217177cbab7f38f786e2c89dbbac8a53ea12d656c154e9265d993c84fa866c4f
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${YUJI_HOST:-127.0.0.1}:${YUJI_PORT:-7078}:8080"
+    environment:
+      YUJI_BIND: "0.0.0.0:8080"
+      YUJI_DATA_DIR: /data
+      DATABASE_URL: "postgres://yuji:${POSTGRES_PASSWORD:?Use a random hex password}@postgres:5432/yuji"
+      YUJI_MASTER_KEY: ${YUJI_MASTER_KEY:?Run scripts/install.sh init first}
+      YUJI_SECURE_COOKIE: ${YUJI_SECURE_COOKIE:-false}
+      YUJI_PUBLIC_BASE_URL: ${YUJI_PUBLIC_BASE_URL:-}
+      YUJI_APP_ATTEST_MODE: enforce
+      YUJI_ANDROID_CERT_SHA256: ${YUJI_ANDROID_CERT_SHA256:-}
+      YUJI_ANDROID_ALLOW_UNLOCKED_BOOTLOADER: "false"
+      TZ: Asia/Shanghai
+    volumes:
+      - application:/data
+    healthcheck:
+      test: ["CMD", "/yuji-server", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  database:
+  application:

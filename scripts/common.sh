@@ -127,7 +127,7 @@ image_id() {
 check_application() {
   app_id=$(image_id "$image")
   if [ "$channel" = release ]; then
-    [ "$app_id" = "$release_id" ] || fail '应用镜像 ID 与发行版不符。'
+    check_release_id "$app_id"
   fi
 }
 
@@ -148,7 +148,12 @@ check_service() {
   [ "$volume" = "yuji-home|$marker" ] || fail '卷归属或渠道不符。'
   if [ "$1" = postgres ]; then marker=; fi
   actual=$(docker container inspect --format '{{.Image}}|{{with index .Config.Labels "io.yuji.release"}}{{.}}{{end}}|{{range .Mounts}}{{if eq .Destination "'"$4"'"}}{{.Name}}{{end}}{{end}}' "$container")
-  [ "$actual" = "$2|$marker|yuji-home_$3" ] || fail '容器镜像、渠道或挂载不符。'
+  expected_id=$2
+  if [ "$channel" = release ] && [ "$1" = yuji ]; then
+    expected_id=${actual%%|*}
+    check_release_id "$expected_id"
+  fi
+  [ "$actual" = "$expected_id|$marker|yuji-home_$3" ] || fail '容器镜像、渠道或挂载不符。'
 }
 
 check_instance() {

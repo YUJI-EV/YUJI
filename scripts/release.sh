@@ -10,13 +10,24 @@ select_release() {
       size=78293283
       sha=828e41a58e784c67daed37c019b6ad395ae2c69dfeabfb669047ffdf1efb43ca
       release_id=sha256:5002eacbd20f908979910f6ee1c440a23c9fd61743d5eac651154a92a63c718c
+      manifest_id=sha256:b53fb913e665f128c9d12af376a5ac7d195fe2809c736899b82a54fb58fff1b4
       ;;
     arm64)
       size=77846980
       sha=6e1a607464c1f7a22bd2e116fef5a33fa3d40580ed36d5a91465f109ad87ee14
       release_id=sha256:1c8d6b2bb759b75c474cbf2231f3e6adedb254a6d77a37a2515cc5852d066df2
+      manifest_id=sha256:9e2d6fadf7fa5dc7be78cf9b1cbafc327dab085a7b4894d8809a2fc01456bf10
       ;;
     *) fail '不支持的架构。' ;;
+  esac
+}
+
+# Classic and containerd stores may expose different IDs for the same archive.
+# Check both inspect results independently against this platform's two pins.
+check_release_id() {
+  case "$1" in
+    "$release_id"|"$manifest_id") ;;
+    *) fail '应用镜像 ID 与发行版不符。' ;;
   esac
 }
 

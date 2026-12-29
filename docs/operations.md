@@ -2,6 +2,8 @@
 
 [返回首页](../README.md) · [配置网络](nas.md) · [排障](../SUPPORT.md)
 
+日常停服请在 `deploy` 目录执行 `docker compose stop`，不要用 `down`。重启和备份需要原容器来核对镜像、挂载和凭据。若已执行 `down`，只剩卷时安装器会拒绝接管。请保留原检出、`deploy/.env`、双卷和已有快照，不要删卷、重建凭据或强行启动。需要恢复时，在另一台同架构空白主机上使用配套快照。
+
 ## GitHub Releases v1.0.3
 
 [中文安装](../README.md#免费自托管) · [English setup](../README.en.md#run-your-own-dashboard)

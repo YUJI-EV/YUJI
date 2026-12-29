@@ -1,4 +1,7 @@
 # Sourced by both installers from deploy/. Never evaluate .env as shell code.
+# Keep credentials out of shell traces and child environments.
+set +x +a
+unset password master
 fail() { echo "$1" >&2; exit 1; }
 
 ghcr='ghcr.io/edisonluc/yuji-server:v1.0.1@sha256:217177cbab7f38f786e2c89dbbac8a53ea12d656c154e9265d993c84fa866c4f'
@@ -36,16 +39,28 @@ check_environment() {
 read_channel() {
   config_file=${2:-.env}
   [ -f "$config_file" ] && [ ! -L "$config_file" ] || fail '需要配套的 deploy/.env，不能使用链接。'
-  if overrides=$(grep -E 'COMPOSE_|DOCKER_|YUJI_IMAGE|POSTGRES_IMAGE|release[.]yml' "$config_file"); then
-    [ "$overrides" = "COMPOSE_FILE=$release_file" ] || fail '拒绝未知的部署覆盖。'
-    channel=release
+  mode=$(LC_ALL=C ls -ld "$config_file") || fail '无法检查配置权限。'
+  case "$mode" in -rw-------\ *|-rw-------[.@]\ *) ;; *) fail '请将 deploy/.env 权限设为 600。' ;; esac
+
+  # Only the plain assignments in the template. Reject exports, quotes and interpolation.
+  allowed='^[[:blank:]]*(#.*)?$|^POSTGRES_PASSWORD=[0-9a-fA-F]{64}$|^YUJI_MASTER_KEY=[A-Za-z0-9+/]{43}=$'
+  allowed="$allowed"'|^COMPOSE_FILE=docker-compose[.]yml:release[.]yml$|^YUJI_(HOST|PORT|SECURE_COOKIE|PUBLIC_BASE_URL|ANDROID_CERT_SHA256)=[-a-zA-Z0-9._:/]*$'
+  if LC_ALL=C grep -Ev "$allowed" "$config_file" >/dev/null; then
+    fail '请按 deploy/.env.example 使用单行配置。'
   else
     [ "$?" = 1 ] || fail '配置读取失败。'
-    channel=ghcr
   fi
+  channel=ghcr
+  for key in POSTGRES_PASSWORD YUJI_MASTER_KEY COMPOSE_FILE YUJI_HOST YUJI_PORT YUJI_SECURE_COOKIE YUJI_PUBLIC_BASE_URL YUJI_ANDROID_CERT_SHA256; do
+    if count=$(grep -c "^$key=" "$config_file"); then
+      [ "$count" = 1 ] || fail '配置键重复。'
+      if [ "$key" = COMPOSE_FILE ]; then channel=release; fi
+    else
+      [ "$?" = 1 ] || fail '配置读取失败。'
+      case "$key" in POSTGRES_PASSWORD|YUJI_MASTER_KEY) fail '缺少配套凭据。' ;; esac
+    fi
+  done
   [ -z "${1-}" ] || [ "$channel" = "$1" ] || fail '请使用配套的部署渠道。'
-  grep -E '^POSTGRES_PASSWORD=[0-9a-fA-F]{64}$' "$config_file" >/dev/null || fail '请检查数据库密码格式。'
-  grep -E '^YUJI_MASTER_KEY=[A-Za-z0-9+/]{43}=$' "$config_file" >/dev/null || fail '请检查主密钥格式。'
 }
 
 select_images() {
@@ -68,7 +83,7 @@ $2" ] || fail "$4"
 }
 
 check_config() {
-  images=$(docker compose --env-file "${1:-.env}" config --images)
+  images=$(docker compose --env-file "${1:-.env}" config --images 2>/dev/null) || fail 'Compose 配置检查失败。'
   require_pair "$images" "$pg" "$image" '实际 Compose 镜像与固定版本不符。'
 }
 
@@ -156,6 +171,23 @@ check_service() {
   [ "$actual" = "$expected_id|$marker|yuji-home_$3" ] || fail '容器镜像、渠道或挂载不符。'
 }
 
+# Select only the requested entry. Go quoting preserves duplicates and embedded newlines.
+check_credentials() (
+  unset password master expected entry
+  password=$(grep '^POSTGRES_PASSWORD=' .env) || fail '配置读取失败。'
+  master=$(grep '^YUJI_MASTER_KEY=' .env) || fail '配置读取失败。'
+  for key in POSTGRES_PASSWORD YUJI_MASTER_KEY DATABASE_URL; do
+    case "$key" in
+      POSTGRES_PASSWORD) target=$db; expected=$password ;;
+      YUJI_MASTER_KEY) target=$app; expected=$master ;;
+      DATABASE_URL) target=$app; expected="DATABASE_URL=postgres://yuji:${password#*=}@postgres:5432/yuji" ;;
+    esac
+    entry=$(docker container inspect --format '{{range .Config.Env}}{{if eq (index (split . "=") 0) "'"$key"'"}}{{printf "%q\n" .}}{{end}}{{end}}' "$target" 2>/dev/null) ||
+      fail '容器配置读取失败。'
+    case "$entry" in '"'"$expected"'"') ;; *) fail '凭据与原容器不符，请找回配套的 .env。' ;; esac
+  done
+)
+
 check_instance() {
   check_images
   check_service yuji "$app_id" application /data
@@ -164,6 +196,7 @@ check_instance() {
   db=$container
   containers=$(project_containers)
   require_pair "$containers" "$app" "$db" '项目中存在其他容器。'
+  check_credentials
 }
 
 # New installs and restores use the same stopped containers. Never pull the Release tag.

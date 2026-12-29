@@ -42,4 +42,4 @@ Open [the local dashboard](http://127.0.0.1:7078/) on the host, set a strong pas
 
 Keep an encrypted copy of `deploy/.env` separate from the data. The [operations guide](docs/operations.md) covers cold backup, upgrades and recovery. Keep reports free of personal data, addresses, logs, screenshots and credentials. Report vulnerabilities [privately](SECURITY.md).
 
-The server image is proprietary. Free self-hosting does not grant an open-source license. See [image license](PROPRIETARY-IMAGE-LICENSE.md), [terms](TERMS.md) and [privacy policy](PRIVACY.md), including Android direct-download telemetry and optional network services.
+The server image is proprietary. Free self-hosting does not grant an open-source license. See [image license](PROPRIETARY-IMAGE-LICENSE.md), [terms](TERMS.md) and [privacy policy](PRIVACY.md), including Android direct-download telemetry and optional network services. Third-party vehicle models are licensed separately. See [model credits and license](THIRD_PARTY_NOTICES.md).

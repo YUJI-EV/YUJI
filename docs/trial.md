@@ -4,7 +4,13 @@
 
 每天通勤用了多少电？充到多少开始变慢？我们想邀请约 50 位小米汽车车主一起试用驭迹，**已经自托管的车主也欢迎**。小米手机、其他 Android 手机和 iPhone 都可以参加。
 
-**首选微信**　打开微信「添加朋友」，搜索微信号 `BBU0972`，核对后添加。按托管方式选一句发送即可。
+**首选微信**　打开微信「添加朋友」，搜索微信号 `BBU0972`，或扫描下方二维码，核对微信号后添加。
+
+<a href="../assets/wechat-contact.png?raw=true"><img src="../assets/wechat-contact.png" width="188" alt="添加驭迹招募微信 BBU0972 的二维码"></a>
+
+用手机查看时，可点开原图，长按保存到相册，再打开微信「扫一扫」，从相册选图。
+
+按托管方式选一句发送即可。
 
 - **云体验**　`驭迹 · 申请首批云体验` · [邮件申请][cloud]
 - **自托管**　`驭迹 · 参与自托管体验` · [邮件报名][self]
@@ -38,7 +44,13 @@
 
 We’re looking for around 50 Xiaomi EV owners to try YUJI, **including those who already self-host**. Xiaomi phones, other Android phones and iPhones are all welcome.
 
-**WeChat is preferred.** Open **Add Contacts**, search for `BBU0972`, check the ID and add the contact. Send the line for your hosting option.
+**WeChat is preferred.** Search for `BBU0972` in **Add Contacts** or scan the QR code below. Check the WeChat ID before adding the contact.
+
+<a href="../assets/wechat-contact.png?raw=true"><img src="../assets/wechat-contact.png" width="188" alt="QR code to add YUJI on WeChat (BBU0972)"></a>
+
+On your phone, tap the image to open it at full size, then press and hold to save it. Open **Scan** in WeChat and select the image from your photo library.
+
+Send the line for your hosting option.
 
 - **Cloud trial** · `驭迹 · 申请首批云体验` · [Apply by email][cloud]
 - **Self-hosting** · `驭迹 · 参与自托管体验` · [Sign up by email][self]
